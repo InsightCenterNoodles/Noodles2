@@ -1,0 +1,10 @@
+from "../../common.jaw" use {AssetID}
+from "buffer.jaw" use {BufferView}
+
+pack SVGAssetID
+- id : AssetID
+
+# UTF-8 SVG document. Inline and asset-backed canvas sources use the same
+# document and rendering rules defined in the Core extension.
+pack SVGAsset
+- view : BufferView

@@ -291,6 +291,8 @@ may be added later as a routed time-probe extension.
 - `BufferView` and other asset references are usable only while targets resolve.
 - Core images require PNG and JPEG decoding; other documented codecs are
   optional.
+- [SVG canvases](spec/core/extension.md#svg-canvases) can open as standalone
+  views or appear on panels in the 3D scene.
 - `PBRMaterialFeatureSet` assets are immutable; a topology change uses a new ID.
 - Parameter definition/state tags match and owner policy decides how typed
   parameter proposals affect state.

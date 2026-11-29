@@ -14,6 +14,7 @@ The Core extension defines the baseline assets and components required for inter
 | Animation     |    5       | Clip referencing sampler assets and channels targeting entities/assets.  |
 | AnimSampler   |    6       | Reusable keyframe sampler data (time/value arrays) referenced by Animation clips. |
 | PBRMaterialFeatureSet | 7   | Immutable material shader/pipeline topology shared by parameter instances. |
+| SVG           |    8       | Static SVG document in a buffer view. |
 
 Notes:
 - `BufferView` references must target `Buffer` assets; higher-level assets reference buffers via views.
@@ -81,6 +82,11 @@ Notes:
 | TransformProposal | 50 | Desired complete transform for the target owner to consider. |
 | ParameterValueProposal | 51 | Desired parameter state for the target owner to consider. |
 | SelectionProposal | 52 | Desired shared selection state for the target owner to consider. |
+| Canvas | 53 | Inline or asset-backed SVG canvas. |
+| CanvasImageBindings | 54 | Named references to Core images used by a canvas. |
+| CanvasHitBounds | 55 | Rectangle for interaction in canvas coordinates. |
+| PreferredCanvas | 56 | Peer-published reference to a suggested canvas view. |
+| CanvasWorldPlacement | 57 | Opts a canvas into world-space presentation. |
 
 Notes:
 - Component payloads are complete replacements; partial updates are not defined.
@@ -123,6 +129,64 @@ Notes:
   asserting current presence. A node may own zero or many; connection
   establishment never implicitly creates one. Pose updates should remain low
   rate, with approximately 4 Hz or less recommended; peers may interpolate.
+
+## SVG canvases
+
+An entity with `CanvasComponent` is a canvas root. Its source is either an
+inline UTF-8 SVG document or a reference to an `SVGAsset` containing the same
+kind of document. Inline updates replace the complete document and carry up to
+65,535 bytes. The asset form supports larger documents and reuse across
+canvases. An unresolved source or an invalid document makes the canvas
+unavailable for drawing and picking until its source is usable. Existing
+visibility rules also apply to canvases and their descendants.
+
+The outer `svg` element MUST have a `viewBox` with finite origin and finite,
+positive width and height. Its coordinates (+X right, +Y down) define the
+logical canvas, regardless of the document's pixel dimensions. Clip drawing
+and picking to that rectangle. Standalone views use an aspect-preserving
+initial fit. Rasterization resolution is local to the client.
+
+Render documents in [SVG secure static mode](https://www.w3.org/TR/SVG2/conform.html#secure-static-mode)
+after resolving Noodles image bindings. The baseline for canvas renderers is
+groups, affine transforms, standard basic shapes (including rounded
+rectangles), paths, solid fills and strokes, opacity, clipping paths, and
+PNG/JPEG images. Other SVG presentation features are optional. SVG document
+order governs painting within the canvas.
+
+On a canvas root, `CanvasImageBindingsComponent` maps unique names to Core
+`ImageAssetID`s. An SVG `image` element can select a binding through an
+`href` of the form `noodles-image:NAME`. Resolve these references only
+through the binding list on that root. An unbound or unavailable image is
+omitted while the rest of the SVG remains drawable. PNG and JPEG are the
+baseline formats for bound images. When the source, bindings, or referenced
+image bytes change or become unavailable, update the rendered result to
+reflect the current state.
+
+A descendant carrying `CanvasHitBoundsComponent` resolves to its nearest
+canvas via live `ChildOf` links. Without a resolvable canvas it is inactive
+for canvas picking. Hit rectangles use canvas coordinates directly and are
+independent of descendant transforms. To activate a region, pick a visible
+entity with `Interactive`, usable `Activate`, and a rectangle containing
+the point. Rectangle minima are inclusive and maxima are exclusive. For
+overlapping eligible rectangles, pick the greatest numeric EntityID. A
+canvas's descendants do not draw 3D content within that canvas. Nested
+canvases are inactive while they have a canvas ancestor.
+
+A canvas can be displayed as a standalone view. With
+`CanvasWorldPlacementComponent` on its root, it can also be displayed on a
+world-space rectangle in the root's local XY plane, facing +Z. The lower-left
+corner of the SVG viewBox maps to the root's local origin. Multiply distances
+from that corner by `world_units_per_canvas_unit`, reversing the SVG Y
+direction. Use the root's ordinary 3D transform and ancestor transforms to
+place the rectangle. For picking, map a hit on the rectangle back to SVG
+coordinates and apply the same canvas hit rules as in a standalone view.
+
+Any peer may publish `PreferredCanvasComponent` on an entity it owns.
+An advertisement targets a live entity with `CanvasComponent`. The target
+can belong to another peer. Advertisements for the same canvas identify one
+view. Clients can discover new advertisements from normal component updates
+and choose locally whether to switch views, notify the user, or offer the
+canvas in a view switcher.
   Observations are marker entities with
   optional weak subjects and local conservative box-or-sphere bounds.
 - Relationship meanings are entities carrying `RelationshipDefinition`; their

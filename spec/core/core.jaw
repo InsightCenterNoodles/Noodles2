@@ -4,6 +4,8 @@ from "assets/environment.jaw" use *
 from "assets/image.jaw" use *
 from "assets/mesh.jaw" use *
 from "assets/pbr_material.jaw" use *
+from "assets/svg.jaw" use *
+from "components/2d.jaw" use *
 from "components/animation.jaw" use *
 from "components/billboard.jaw" use *
 from "components/environment.jaw" use *
@@ -37,6 +39,7 @@ const CORE_ASSET_PBRMAT     : u16 = 4
 const CORE_ASSET_ANIMATION  : u16 = 5
 const CORE_ASSET_ANIM_SAMPL : u16 = 6
 const CORE_ASSET_PBRMAT_FEATURES : u16 = 7
+const CORE_ASSET_SVG : u16 = 8
 
 const CORE_COMP_GLOBAL : u16 = 0
 const CORE_COMP_RPC_ENDPOINT : u16 = 1
@@ -91,3 +94,8 @@ const CORE_COMP_PROPOSAL_TARGET : u16 = 49
 const CORE_COMP_TRANSFORM_PROPOSAL : u16 = 50
 const CORE_COMP_PARAMETER_VALUE_PROPOSAL : u16 = 51
 const CORE_COMP_SELECTION_PROPOSAL : u16 = 52
+const CORE_COMP_CANVAS : u16 = 53
+const CORE_COMP_CANVAS_IMAGE_BINDINGS : u16 = 54
+const CORE_COMP_CANVAS_HIT_BOUNDS : u16 = 55
+const CORE_COMP_PREFERRED_CANVAS : u16 = 56
+const CORE_COMP_CANVAS_WORLD_PLACEMENT : u16 = 57

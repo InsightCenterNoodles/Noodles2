@@ -1,0 +1,37 @@
+from "../../common.jaw" use {EntityID, Vec2}
+from "../assets/image.jaw" use {ImageAssetID}
+from "../assets/svg.jaw" use {SVGAssetID}
+
+# The entire inline document is replaced on update. Use an asset for larger
+# documents or to share one source across multiple canvases.
+dyn_array InlineCanvasSVG : u16 * u8
+
+variant CanvasComponent : u8
+- Inline = 0 => InlineCanvasSVG
+- Asset = 1 => SVGAssetID
+
+# Unique, case-sensitive names within one canvas. Names use one or more ASCII
+# letters, digits, underscores, or hyphens.
+dyn_array CanvasImageName : u8 * u8
+
+seq CanvasImageBinding
+- name : CanvasImageName
+- image : ImageAssetID
+
+# Applies to the CanvasComponent on the same entity. Absence means no bindings.
+dyn_array CanvasImageBindingsComponent : u16 * CanvasImageBinding
+
+# Axis-aligned rectangle in the nearest canvas ancestor's SVG viewBox
+# coordinates. Coordinates are finite and min is strictly below max per axis.
+pack CanvasHitBoundsComponent
+- min : Vec2
+- max : Vec2
+
+# Advertises a canvas without requiring ownership of the referenced entity.
+pack PreferredCanvasComponent
+- canvas : EntityID
+
+# Optional on a canvas root. The scale is finite and strictly positive.
+# The root's ordinary 3D transform positions and orients the panel.
+pack CanvasWorldPlacementComponent
+- world_units_per_canvas_unit : f32
