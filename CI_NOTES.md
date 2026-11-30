@@ -17,7 +17,7 @@ Run the same entry point locally and in CI:
 JAW_BIN=<path-to-pinned-jaw> JAW_REPO=<jaw-checkout> ./scripts/check-spec.sh
 ```
 
-The script generates the combined Basic + Core + Audio specification for Rust,
+The script generates the combined Basic + Core + Audio + Code specification for Rust,
 C++, Python, and Swift; generates each root separately; compiles the combined
 Rust and C++ output; executes the combined Python output; and type-checks the
 combined Swift output. `JAW_REPO` is optional locally, but CI should set it so
@@ -42,7 +42,12 @@ Check in canonical binary fixtures for at least:
   TARGET_UNAVAILABLE, OUTCOME_UNKNOWN, and an unreachable destination.
 - Event registry creation and a peer-originated tree broadcast; include
   `noodles.view.pose.v1`.
-- Button and entity activation actions covering both RPC invocation and Event emission.
+- Button and entity activation actions covering RPC invocation, broadcast events,
+  and local events. Include both value scopes, a parameter change binding, and
+  rejection of proposals against a peer-local parameter.
+- CodeAsset, CodeInstanceComponent, AnyStateComponent, and guest callback and
+  command records. Test reserved local IDs and local-only component rejection
+  at the replication boundary.
 - Inline, URL, and SHA-256 OOB buffer descriptions. Include routed current-owner
   fetch, on-path cache response, temporary link replacement, failure, digest
   mismatch, plus zero-length and nonempty payloads under both message- and

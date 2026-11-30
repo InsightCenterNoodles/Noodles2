@@ -8,10 +8,20 @@ pack EventTypeID
 - registry : EntityID
 - definition_identifier : u16
 
+enum EventScope : u8
+- Broadcast = 0
+- Local = 1
+
 dyn_array EventArgumentList : u8 * Any
 
 seq EventMessage
 - source : NodeID
+- event_type : EventTypeID
+- args : EventArgumentList
+
+# Dispatched only within one peer. It may refer to a shared or peer-local registry.
+# No main-sequence message carries LocalEvent.
+seq LocalEvent
 - event_type : EventTypeID
 - args : EventArgumentList
 
@@ -24,3 +34,5 @@ seq EventMessage
 # order, but events from different sources have no global ordering. Unknown
 # registries or definitions may be ignored. Argument hints are informational.
 # Nodes may drop/rate-limit events or disconnect for resource protection.
+# EventMessage addresses Broadcast definitions only. LocalEvent addresses Local
+# definitions only. A known scope mismatch MUST be rejected.

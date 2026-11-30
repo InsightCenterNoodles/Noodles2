@@ -1,0 +1,15 @@
+from "../../common.jaw" use {AssetID}
+from "../../core/assets/buffer.jaw" use {BufferView}
+from "../../oob_asset.jaw" use {SHA256Digest}
+
+const CODE_ABI_VERSION : u16 = 1
+
+pack CodeAssetID
+- id : AssetID
+
+# Immutable after publication. The digest covers exactly the bytes in the view.
+# A new module or ABI version requires a new ID.
+seq CodeAsset
+- abi_version : u16
+- module : BufferView
+- sha256 : SHA256Digest

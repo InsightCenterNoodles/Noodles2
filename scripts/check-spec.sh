@@ -63,15 +63,15 @@ generate() {
 
 cd "$repo_root"
 
-echo "Generating complete Basic + Core + Audio specification"
-generate rust "$check_dir/full.rs" spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw
-generate cpp "$check_dir/full.hpp" spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw
-generate python "$check_dir/full.py" spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw
-generate swift "$check_dir/full.swift" spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw
+echo "Generating complete Basic + Core + Audio + Code specification"
+root_names=(basic core audio code)
+root_inputs=(spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw spec/code/code.jaw)
+generate rust "$check_dir/full.rs" "${root_inputs[@]}"
+generate cpp "$check_dir/full.hpp" "${root_inputs[@]}"
+generate python "$check_dir/full.py" "${root_inputs[@]}"
+generate swift "$check_dir/full.swift" "${root_inputs[@]}"
 
 echo "Checking separate schema roots"
-root_names=(basic core audio)
-root_inputs=(spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw)
 for index in "${!root_names[@]}"; do
     root="${root_names[$index]}"
     input="${root_inputs[$index]}"

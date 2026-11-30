@@ -7,7 +7,8 @@ high-rate remote-rendering or avatar-motion mechanism.
 
 ## Registry declaration
 
-The `EventDefinition` has the exact UTF-8 name `noodles.view.pose.v1` and these
+The `EventDefinition` has Broadcast scope, the exact UTF-8 name
+`noodles.view.pose.v1`, and these
 argument hints:
 
 | Index | Name | `AnyTypeID` | Meaning |
@@ -41,7 +42,7 @@ session-local and must not be treated as a durable participant identity.
 
 Event registration does not establish sender ownership. Any node is permitted
 by the base event protocol to emit any registered event. The event's source
-NodeID identifies its session peer but, in implicitly trusted version-0 sessions,
+NodeID identifies its session peer but, in implicitly trusted development sessions,
 is not authenticated provenance. The registry entity remains cooperative context.
 
 ## Rate limit

@@ -1,0 +1,9 @@
+from "../../any.jaw" use {AnyMap}
+
+dyn_array AnyStateSchema : u16 * u8 # nonempty UTF-8 application schema identifier
+
+# Complete application-owned checkpoint. The schema identifier defines the
+# meanings and types of the map keys and values.
+seq AnyStateComponent
+- schema : AnyStateSchema
+- state : AnyMap

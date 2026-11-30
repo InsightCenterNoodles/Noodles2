@@ -14,7 +14,7 @@ take precedence.
 5. **Presentation/application systems** resolve references, proposals, events,
    RPC, animation, audio, and rendering policy.
 
-Sessions are implicitly trusted in version 0. Do not mistake origin NodeIDs for
+Development sessions are implicitly trusted. Do not mistake origin NodeIDs for
 cryptographic authentication.
 
 ## Ownership and engine mapping
@@ -27,6 +27,12 @@ currently owned by the local NodeID. Creation additionally requires the local
 NodeID to be the encoded allocator: the Bookkeeper never allocates fresh IDs in
 an inherited retired range. Never recycle a wire ID or typed asset identity
 during one session even when the engine recycles its private handle.
+
+Classify `0xffff_ffff` in the high word before membership or ownership lookup.
+Maintain separate allocation authority for native local content and each Wasm
+instance. Filter peer-local content at change publication and snapshot
+capture. Validate typed references recursively, including inside `Any` arrays
+and maps in shared content, broadcast events, and RPC.
 
 Apply local changes normally, then use engine change detection to batch complete
 component replacements, additions/removals, creations/deletions, and asset
@@ -110,6 +116,74 @@ eviction is private and never changes replicated asset state.
 On every SessionTime replacement, record `(session_time, local_monotonic_now)`.
 Extrapolate at rate 1 and smooth offset corrections without moving exposed time
 backward. Treat it as approximate presentation time, never as causal ordering.
+
+## Wasm integration
+
+Keep the executor and scene adapter separate. The executor validates the module
+digest, runs callbacks, bounds linear memory and execution, and stages commands.
+The scene adapter resolves bindings, applies validated commands at a scene
+update boundary, and dispatches queued events. It should keep ordinary broadcast
+replication and peer-local change detection on separate paths.
+
+- **Bevy native.** Embed Wasmtime and apply validated commands at a Bevy
+  schedule boundary before presentation. Fuel and a host-side work budget can
+  bound callbacks. [Wasmtime platform support](https://docs.wasmtime.dev/stability-platform-support.html)
+- **Browser and Bevy web.** Run the browser's WebAssembly API in a worker.
+  Supply committed bound values and an allocation pool to the worker before
+  calling into the guest, so synchronous imports can run inside the worker.
+  Queue the resulting commands back to the scene. Bound execution with a
+  deadline and worker termination. Preserve IDs as bytes or `BigInt`.
+  A site with a content security policy may need to allow Wasm compilation.
+  [WebAssembly API](https://www.w3.org/TR/wasm-js-api-2/) ·
+  [Content Security Policy](https://www.w3.org/TR/CSP3/#can-compile-wasm-byte)
+- **RealityKit.** Map validated operations to a RealityKit system.
+  Prototype a no-JIT runtime such as Wasmi behind a Swift-callable bridge.
+  Verify it on physical iOS and visionOS devices.
+  Wasmtime lists iOS at a lower support tier and does not list visionOS.
+  Evaluate App Store eligibility for peer-delivered modules separately from
+  device execution. Keep the wire extension available with execution disabled
+  where required by distribution or host policy.
+  [RealityKit systems](https://developer.apple.com/documentation/RealityKit/implementing-systems-for-entities-in-a-scene) ·
+  [Wasmi](https://github.com/wasmi-labs/wasmi) ·
+  [Wasmtime support tiers](https://docs.wasmtime.dev/stability-tiers.html) ·
+  [Apple App Review guidelines](https://developer.apple.com/app-store/review/guidelines/#software-requirements) ·
+  [Apple developer agreement](https://developer.apple.com/support/downloads/terms/apple-developer-program/Apple-Developer-Program-License-Agreement-English.pdf)
+- **Godot.** Embed a runtime via GDExtension on native targets. Use the browser
+  runtime through JavaScriptBridge for web exports.
+  [GDExtension](https://docs.godotengine.org/en/stable/engine_details/engine_api/gdextension/gdextension_file.html) ·
+  [JavaScriptBridge](https://docs.godotengine.org/en/stable/classes/class_javascriptbridge.html)
+
+Put guest read/copy/decode helpers in the SDK so application code receives a
+typed event and uses typed ECS commands. Keep frequently needed checkpoint
+indexes and mode or tick state in a small `AnyStateComponent`. Put larger
+simulation payloads in typed assets backed by `BufferAsset`. Bind the instance's
+own entity to read a checkpoint attached there, or bind a different entity
+when the checkpoint belongs to the application independently of the instance.
+
+## Wind viewer integration check
+
+Use a native producer for the live scene and one identical Wasm viewer module
+across native Bevy, Safari, Chromium, RealityKit on a physical Vision Pro, and
+Godot. Publish the current tick and checkpoint reference as durable state.
+
+1. Join with two viewers. Both render the same shared live wind, and a late
+   joiner can initialize from the published tick and checkpoint.
+2. Move one viewer's PeerLocal scrubber to tick 340. That peer commits its
+   value and emits the registered Local `seek` event. Its host installs the
+   private geometry and visibility override together once the data is ready.
+   The second viewer stays live. The scrub generates no replicated parameter
+   change, proposal, or event. An uncached checkpoint may still require the
+   ordinary OOB asset fetch.
+3. Delay an OOB response for tick 340 and seek to tick 500. When the older
+   response arrives, the guest reads the current scrubber value before drawing.
+   The old response must not replace the newer selection.
+4. Return to live, stop the instance, and exercise a guest trap. Check that
+   visibility suppression and private geometry are removed in each case.
+   With execution disabled, the shared scene stays live and still snapshots
+   the CodeAsset and instance declaration.
+5. Verify cross-instance Local events, ordinary Broadcast event delivery,
+   and rejection of guest writes to shared IDs or another instance's slice.
+   Verify that typed local IDs cannot appear in snapshots or outgoing records.
 
 ## Resource and failure policy
 

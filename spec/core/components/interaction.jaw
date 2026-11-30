@@ -92,11 +92,13 @@ seq EventInteractionAction
 variant InteractionAction : u8
 - RPC = 0 => RPCInteractionAction
 - Event = 1 => EventInteractionAction
+- LocalEvent = 2 => EventInteractionAction
 
 # An RPC target must be a live entity carrying RPCEndpointComponent. An event
 # target must name a live registry entity and registered definition. Missing
-# targets make the action unavailable. Arguments pass unchanged to routed
-# RPCInvoke or broadcast EventMessage. An invoker derives the RPC destination
+# targets or event scope mismatches make the action unavailable. Arguments pass
+# unchanged to routed RPCInvoke, broadcast EventMessage, or peer-local LocalEvent.
+# An invoker derives the RPC destination
 # from the endpoint's current owner: its allocator while connected, otherwise
 # the Bookkeeper. An invoker that does not consume a reply uses invocation_id 0;
 # otherwise it allocates a normal nonzero invocation ID.

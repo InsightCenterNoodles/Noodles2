@@ -73,9 +73,12 @@ pack LinearRGBA
 - a : f32
 
 # Session-local node identifier. Node 0 is the Bookkeeper. The Bookkeeper never
-# reassigns a NodeID during a session.
+# reassigns a NodeID during a session. LOCAL_ALLOCATOR is never a NodeID.
 pack NodeID
 - id : u32
+
+# Reserved high word for peer-local EntityID and AssetID values.
+const LOCAL_ALLOCATOR : u32 = 4294967295
 
 # Entity IDs divide the u64 into their allocator NodeID in the high bits
 # (`id >> 32`) and an allocator-local u32 in the low bits (`id & 0xffff_ffff`).
@@ -85,6 +88,7 @@ pack NodeID
 # identities in its range; neither it nor a later owner may reuse an ID during
 # the session. Zero is the Bookkeeper's valid local ID 0. Absence/nullability
 # must be represented structurally rather than by a sentinel.
+# LOCAL_ALLOCATOR identities exist only on the peer that allocated them.
 pack EntityID
 - id : u64
 
@@ -105,6 +109,7 @@ pack AssetTypeID
 # independently for every asset type. Creation, transfer after disconnection,
 # and non-reuse follow the EntityID rules. An (AssetTypeID, AssetID) pair MUST
 # NOT be reused during the session.
+# LOCAL_ALLOCATOR follows the peer-local EntityID rule.
 pack AssetID
 - id : u64
 

@@ -24,7 +24,8 @@ pack TransformProposalComponent
 - value : TransformComponent
 
 # Desired complete parameter state. Definition/state compatibility and all
-# parameter constraints remain target-owner policy.
+# parameter constraints remain target-owner policy. Proposals targeting a
+# PeerLocal parameter have no effect and MUST be ignored.
 seq ParameterValueProposalComponent
 - value : ParamStateComponent
 

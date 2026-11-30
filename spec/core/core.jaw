@@ -7,6 +7,7 @@ from "assets/pbr_material.jaw" use *
 from "assets/svg.jaw" use *
 from "components/2d.jaw" use *
 from "components/animation.jaw" use *
+from "components/any_state.jaw" use *
 from "components/billboard.jaw" use *
 from "components/environment.jaw" use *
 from "components/event.jaw" use *
@@ -99,3 +100,5 @@ const CORE_COMP_CANVAS_IMAGE_BINDINGS : u16 = 54
 const CORE_COMP_CANVAS_HIT_BOUNDS : u16 = 55
 const CORE_COMP_PREFERRED_CANVAS : u16 = 56
 const CORE_COMP_CANVAS_WORLD_PLACEMENT : u16 = 57
+const CORE_COMP_ANY_STATE : u16 = 58
+const CORE_COMP_VISIBILITY_OVERRIDE : u16 = 59

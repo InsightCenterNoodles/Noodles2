@@ -1,10 +1,11 @@
 # Parameter components describe a small, renderer-independent UI backed by ECS
 # entities. Complex application interfaces should use another mechanism, such as
 # a web UI. Only the parameter entity owner changes replicated definition/state.
-# Other peers use ParameterValueProposalComponent for desired state changes.
+# For Replicated parameters, other peers use ParameterValueProposalComponent.
+# For PeerLocal parameters, each peer commits its own validated value.
 #
 # A normal parameter entity has exactly one each of:
-# - ParameterComponent: common label and disabled state.
+# - ParameterComponent: label, disabled state, value scope, and change binding.
 # - ParamDefinitionComponent: widget structure and validation constraints.
 # - ParamStateComponent: the widget's current mutable value.
 #
@@ -14,6 +15,7 @@
 # invalid parameter entity rather than treating the entire connection as unusable.
 
 from "../../common.jaw" use {EntityID}
+from "../../events.jaw" use {EventTypeID}
 from "interaction.jaw" use {InteractionAction}
 
 # An entity that exposes entity-local parameters MUST carry
@@ -92,11 +94,23 @@ enum RangeKind : u8
 - Slider = 0
 - Step = 1
 
+enum ParameterValueScope : u8
+- Replicated = 0
+- PeerLocal = 1
+
+variant ParameterChangeEvent : u8
+- Absent = 0 => void
+- LocalEvent = 1 => EventTypeID
+
 seq ParameterComponent
 - disabled : bool
 - label : ParamLabelString
+- value_scope : ParameterValueScope
+- on_change : ParameterChangeEvent
 
-# disabled parameters remain visible but are not editable by other peers.
+# Disabled parameters remain visible. PeerLocal edits and proposed edits
+# respect the enabled state inherited from the parameter graph. See the Core
+# extension prose for initialization and change event payloads.
 
 enum DateTimeKind : u8
 - Date = 0
@@ -133,7 +147,7 @@ seq ModesDefinition
 
 seq ToggleDefinition
 
-# Activating an enabled button executes its RPC or Event interaction action
+# Activating an enabled button executes its RPC, Event, or LocalEvent action
 # directly; it does not create a parameter-value proposal. ButtonState remains
 # empty because activation is transient and does not mutate parameter state.
 seq ButtonDefinition

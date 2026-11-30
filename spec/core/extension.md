@@ -38,7 +38,7 @@ Notes:
 | CanTranslate     | 6          | Translation affordance with hard per-axis limits. |
 | CanRotate        | 7          | Rotation affordance with hard per-axis limits. |
 | CanScale         | 8          | Scale affordance with hard per-axis limits. |
-| Activate         | 9          | Primary and alternate RPC/Event actions for entity activation. |
+| Activate         | 9          | Primary and alternate RPC, Event, and LocalEvent actions for entity activation. |
 | DirectionalLight | 10         | Directional light source. |
 | PointLight       | 11         | Point light source. |
 | SpotLight        | 12         | Spot light source. |
@@ -59,7 +59,7 @@ Notes:
 | Parameter        | 27         | Common parameter storage. |
 | ParamDefinition  | 28         | Parameter definition.                          | 
 | ParamState       | 29         | Parameter state storage.                          | 
-| EventRegistry    | 30         | Declares a registry-scoped namespace of transient broadcast events. |
+| EventRegistry    | 30         | Declares a registry-scoped namespace of transient Broadcast and Local events. |
 | TransformSmoothingSettings | 31 | Interpolation delay and bounded extrapolation duration. |
 | TransformSmoothingMode | 32 | Selects interpolation or sample-derived extrapolation. |
 | TransformPositionSmoothing | 33 | Marks sampled position for smoothing. |
@@ -87,6 +87,8 @@ Notes:
 | CanvasHitBounds | 55 | Rectangle for interaction in canvas coordinates. |
 | PreferredCanvas | 56 | Peer-published reference to a suggested canvas view. |
 | CanvasWorldPlacement | 57 | Opts a canvas into world-space presentation. |
+| AnyState | 58 | Application schema identifier and complete AnyMap checkpoint. |
+| VisibilityOverride | 59 | Peer-local suppression of a target subtree. |
 
 Notes:
 - Component payloads are complete replacements; partial updates are not defined.
@@ -99,14 +101,14 @@ Notes:
   invisibility suppresses descendants.
 - A `Global` environment applies to the whole scene. Producers should provide at most one; peers encountering several may select one. Non-global environments may be spatially blended at peer discretion.
 - Instance records are interleaved and entity-local. Skins require unique, live joints and exact inverse-bind matrix storage; finite morph weights may extend outside `[0,1]`.
-- `Interactive` gates transform and activation affordances. Their limits are local to the parent; rotation is unrestricted or constrained to one parent-local axis relative to a reference orientation. Buttons and activation share an action union that invokes routed RPC endpoints or emits broadcast Events. Selection components represent owner-written shared selection; private peer selection remains local.
+- `Interactive` gates transform and activation affordances. Their limits are local to the parent; rotation is unrestricted or constrained to one parent-local axis relative to a reference orientation. Buttons and activation share an action union for routed RPC, Broadcast events, and Local events. Selection components represent owner-written shared selection. Private peer selection remains local.
 - Parameter UI is an acyclic entity graph whose structural child references
   remain within one allocator range. Widget definition/state tags match,
   disabled state inherits to descendants, and numeric/option values obey their
   definitions. Traversal must be cycle-safe or bounded.
 - Event registries provide entity-scoped type IDs plus descriptions, semantic
-  tags, and informational argument hints for transient broadcasts. Event names
-  and identifiers are unique within a registry.
+  tags, and informational argument hints. Event names and identifiers are
+  unique within a registry. For a given identifier, event scope is immutable.
 - Transform samples are low-rate presentation hints in parent space. Full-support peers retain history and interpolate or derive bounded extrapolation; lightweight peers may snap. Sampling is active exactly while TransformSample is present, making snapshots self-contained.
 - Transform animation and transform sampling on one entity are strongly discouraged. Peers may resolve the conflict locally; ignoring sampling in favor of animation is recommended.
 - SessionTime is finite and monotonic within a session and is updated by the Bookkeeper on EntityID 0. Names are non-identifying display labels. Text uses local-unit height and sRGBA color; peers may render authored alpha as opaque.
@@ -129,6 +131,54 @@ Notes:
   asserting current presence. A node may own zero or many; connection
   establishment never implicitly creates one. Pose updates should remain low
   rate, with approximately 4 Hz or less recommended; peers may interpolate.
+
+## Peer-local presentation and parameters
+
+`VisibilityOverrideComponent` is local-only and MUST be attached to a
+peer-local entity. Each live override suppresses the target and its
+descendants on that peer. A missing target has no effect. Effective visibility
+combines normal inherited visibility and all active overrides. Removing one
+override exposes the original visibility only if no other hide rule applies.
+An override never alters the authored `VisibilityComponent`. Place replacement
+geometry alongside the hidden subtree if it needs to share its parent frame.
+
+`AnyStateComponent` is an application-owned checkpoint containing a schema
+identifier and one complete `AnyMap`. The identifier MUST be nonempty UTF-8.
+The application's schema defines key and value meanings. The component uses
+ordinary owner-written replacement and may be snapshotted on shared entities.
+
+`ParameterComponent.value_scope` selects how the parameter's value is stored.
+`Replicated` is the default authoring choice. For a shared Replicated
+parameter, the owner writes `ParamStateComponent` and other peers may propose
+changes under the usual rules. `PeerLocal` is valid for editable
+Toggle, Range, Number, DateTime, Select, and Modes values. The owner-authored
+`ParamStateComponent` supplies the initial value and fallback. Each peer stores
+and validates its effective value locally and MUST respect the shared enabled
+state and definition. The host MUST NOT generate value proposals for a
+PeerLocal parameter, and all recipients MUST ignore such proposals.
+
+A PeerLocal value initializes from the first valid definition and state
+pair. While the parameter remains PeerLocal, a change to the published default
+does not overwrite an existing valid local value. Revalidate the effective
+value when its definition changes and fall back to the published state if
+the current value becomes invalid. A scope change discards the old effective
+local value. Delete local state if the parameter is removed. The effective
+local value is never published or snapshotted.
+
+`on_change` optionally refers to a registered Local event. Its single argument
+is the new committed value. Toggle uses `Any.Bool`. Integer and floating Range
+and Number use `Any.I64` and `Any.F64` respectively. DateTime uses
+`Any.String`. Select and Modes use `Any.I64` for the signed active ID.
+Replicated Progress uses `Any.F64`. Other widgets have no value-change event.
+A missing definition or a Broadcast target disables the binding.
+
+The peer queues the event after committing a different valid effective value,
+including a fallback caused by revalidation. For Replicated parameters this
+happens when each peer applies an authoritative change, including the owner.
+An attempted edit or proposal alone emits nothing. Initialization, including
+snapshot installation and entry into a new value scope, emits no change
+event. Consumers can read the current value when they start. The host must
+finish committing the value before dispatching to subscribers.
 
 ## SVG canvases
 

@@ -21,9 +21,9 @@ when they appear in all capitals.
   approve ordinary scene changes.
 - Main links form a strict rooted tree. A node has one parent and zero or more
   children. Losing the path to the Bookkeeper ends that subtree's session.
-- Sessions are implicitly trusted in protocol version 0. Node identity and
+- Development sessions are implicitly trusted. Node identity and
   ownership rules provide correctness boundaries, not cryptographic security.
-- ECS changes, events, and membership announcements broadcast through the tree.
+- Replicated ECS changes, broadcast events, and membership announcements cross the tree.
   RPC and OOB requests use NodeID routes.
 
 ## Wire format and framing
@@ -127,6 +127,19 @@ roster; no Owner component exists. Snapshots retain disconnected PeerRecords so
 late joiners can distinguish retired allocator ranges from NodeIDs that never
 existed.
 
+The high word `0xffff_ffff` is reserved for peer-local identities and MUST
+NOT be assigned as a NodeID. A peer allocates its own local entity IDs and
+typed asset IDs without reuse during the session. These identities have no
+membership owner or transfer behavior. Local entities and assets may
+reference replicated content. Replicated records MUST NOT contain a peer-local
+ID as a target or typed reference, including references nested in `Any` event
+and RPC arguments and results. Peers MUST reject known violations and MUST NOT
+forward those records. This rule covers typed IDs. Opaque application bytes
+and integers have the semantics assigned to them by the application.
+
+The host MUST keep local entities, assets, local-only components, and effective
+peer-local parameter values out of change publication and snapshots.
+
 ## ECS replication
 
 A node changes its own engine ECS first and emits `ContentBatch` from ordinary
@@ -218,7 +231,15 @@ Events are transient broadcasts and are not snapshotted or replayed. The source
 dispatches locally once and sends to all tree neighbors. Each receiver dispatches
 once and forwards over every edge except the arrival edge. Per-source order is
 preserved; there is no global event order. Registry definitions and argument
-hints remain ordinary owner-written ECS state.
+hints remain ordinary owner-written ECS state. Each registry definition has
+immutable Broadcast or Local scope. A shared registry may declare both scopes.
+
+`EventMessage` carries Broadcast events. A `LocalEvent` uses the same registry
+and definition ID and argument encoding, and is dispatched only on the peer
+where it occurs. It has no main-sequence tag or inter-peer route. A shared UI
+action may reference a Local definition. Each activation dispatches on the peer
+where the activation occurred. A known scope mismatch is invalid and MUST NOT
+be dispatched or forwarded. Neither event scope is snapshotted or replayed.
 
 ## Routed RPC
 
@@ -294,17 +315,20 @@ may be added later as a routed time-probe extension.
 - [SVG canvases](spec/core/extension.md#svg-canvases) can open as standalone
   views or appear on panels in the 3D scene.
 - `PBRMaterialFeatureSet` assets are immutable; a topology change uses a new ID.
-- Parameter definition/state tags match and owner policy decides how typed
-  parameter proposals affect state.
+- Parameter definition/state tags match. Owners decide how proposals affect
+  replicated values. Peer-local values are committed on the viewing peer and
+  may notify local subscribers after each committed change.
 - Animation targets are evaluated locally against Bookkeeper session time.
 - Unsupported presentation features may be ignored or approximated when the
   underlying extension is nevertheless implemented.
 
 ## Extension registry and validation
 
-Core is extension `0x0000`; Audio is optional extension `0x0001` and depends on
-Core. Extension and component/asset identifiers are permanent once published;
-incompatible optional revisions receive new extension IDs, while base/Core
+Core is extension `0x0000`. Audio (`0x0001`) and [Code](spec/code/extension.md)
+(`0x0002`) are optional extensions that depend on Core. Code defines per-viewer
+Wasm execution using typed reads, local scene commands, and subscribed events.
+Extension and component/asset identifiers are permanent once published.
+Incompatible optional revisions receive new extension IDs, while base/Core
 changes use `protocol_version`.
 
 Run the complete schema check with the compiler revision recorded in

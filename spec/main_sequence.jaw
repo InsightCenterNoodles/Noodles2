@@ -41,7 +41,7 @@ seq JoinRequest
 # an associated OOB link before forwarding it toward the Bookkeeper (NodeID 0).
 # Each relay records the child link from which uuid arrived. The Bookkeeper
 # accepts only peers that support the complete fixed session extension set and
-# assigns a never-reused nonzero NodeID.
+# assigns a never-reused nonzero NodeID other than LOCAL_ALLOCATOR.
 
 seq PeerRecord
 - uuid : UUID
@@ -98,7 +98,7 @@ seq PeersDisconnected
 # bounded policy for a racing membership update or failed. A disconnected
 # allocated NodeID resolves to the Bookkeeper as current owner. Join traffic
 # establishes descendant-to-child mappings; PeersDisconnected removes them.
-# Sessions are implicitly trusted in version 0, so origin NodeIDs provide
+# Development sessions are implicitly trusted, so origin NodeIDs provide
 # correctness and routing identity, not authentication.
 
 # ==============================================================
@@ -116,6 +116,8 @@ seq PeersDisconnected
 # entity is created once before any component publication so strict live-reference
 # rules such as parameter child lists remain satisfiable. OOB service MAY
 # continue independently during the snapshot.
+# Peer-local IDs, local-only component types, and effective peer-local parameter
+# values never appear in snapshots.
 seq SnapshotBegin
 - peers : PeerRecordList
 

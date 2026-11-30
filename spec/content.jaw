@@ -10,6 +10,9 @@ variant ContentMessage : u8
 
 # Every content type MUST belong to the fixed session extension set. Joining
 # peers support that entire set, so an unknown type is a protocol violation.
+# Replicated content MUST NOT carry local-only component types or peer-local IDs
+# as targets or typed references. The Wasm ABI also uses these operations for
+# authorized writes to peer-local entities and assets.
 
 dyn_array EntityList : u32 * EntityID
 
