@@ -1,6 +1,6 @@
 from "../../common.jaw" use {AssetID}
-from "../../core/assets/buffer.jaw" use {BufferView}
 from "../../oob_asset.jaw" use {SHA256Digest}
+from "buffer.jaw" use {BufferView}
 
 const CODE_ABI_VERSION : u16 = 1
 

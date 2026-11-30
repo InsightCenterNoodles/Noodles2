@@ -1,14 +1,10 @@
-# Code extension
+# Code in Core
 
-The optional Code extension (`0x0002`) depends on Core. A peer that implements
-the wire extension MUST preserve its content in snapshots even when local
-policy disables execution. `CodeInstanceComponent` declares a per-viewer
-instance. Owner-side application logic runs in the native peer.
-
-| Kind | Name | Identifier | Meaning |
-| --- | --- | --- | --- |
-| Asset | Code | 0 | Immutable module bytes identified by a buffer view, SHA-256, and guest ABI version. |
-| Component | CodeInstance | 0 | Binds a module to named scene inputs and exact event subscriptions. |
+`CodeAsset` and `CodeInstanceComponent` are [Core types](extension.md). All
+peers MUST replicate and snapshot both types under the ordinary Core rules,
+including peers without a Wasm runtime and peers with execution disabled by
+local policy. `CodeInstanceComponent` declares a per-viewer instance.
+Owner-side application logic runs in the native peer.
 
 ## Activation and authority
 
@@ -28,9 +24,11 @@ declaration is removed or changed, or its CodeAsset is removed or ceases to
 resolve to the pinned bytes, any running instance MUST stop. The host MAY
 start a new instance once activation conditions are met.
 
-The host allocates IDs from the peer-local namespace. Each instance MUST have
-disjoint allocation authority from the host and other instances. The guest may
-read its own local content and explicitly bound shared entities and assets.
+The host reserves IDs for its guests within the common `LOCAL_ALLOCATOR`
+namespace. These reservations are private to the host and use the same
+session-long non-reuse rules as native peer-local content. Each instance MUST
+have disjoint allocation authority from the host and other instances. The
+guest may read its own local content and explicitly bound shared entities and assets.
 It may also read live asset dependencies of those shared inputs where exposed
 by their typed references, such as a mesh's backing buffers. It may write only
 local entities and assets allocated to that instance. In particular, receiving
@@ -49,7 +47,7 @@ bounded queues and MUST NOT reenter an executing guest. A subscription grants
 delivery of matching events and does not expose a transport stream.
 
 Stopping an instance ends its subscriptions and pending notifications and
-removes the entities and assets in its slice, including visibility overrides.
+removes its allocated entities and assets, including visibility overrides.
 The shared scene remains usable when execution is unavailable. Controls whose
 behavior depends on the unavailable instance SHOULD be indicated as unavailable
 when the host knows that dependency.

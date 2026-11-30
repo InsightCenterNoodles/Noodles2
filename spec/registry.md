@@ -9,7 +9,6 @@ it. This lets every peer produce complete snapshots without opaque state.
 |-----------|------------|-------------|
 | Core      | 0x0000     | Base assets and components required for interoperability. |
 | Audio     | 0x0001     | Optional buffer-backed spatial audio sources; depends on Core. |
-| Code      | 0x0002     | Optional peer-local Wasm instances and a Noodles guest ABI; depends on Core. |
 
 Notes:
 - Identifiers are little-endian on the wire.

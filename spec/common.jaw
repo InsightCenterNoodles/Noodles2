@@ -77,7 +77,8 @@ pack LinearRGBA
 pack NodeID
 - id : u32
 
-# Reserved high word for peer-local EntityID and AssetID values.
+# Reserved high word for peer-local EntityID and AssetID values, including
+# allocations that the host reserves for Core Wasm instances.
 const LOCAL_ALLOCATOR : u32 = 4294967295
 
 # Entity IDs divide the u64 into their allocator NodeID in the high bits

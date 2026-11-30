@@ -1,8 +1,8 @@
 from "../common.jaw" use {EntityID}
 from "../content.jaw" use {ContentMessage}
-from "../core/assets/buffer.jaw" use {BufferAssetID}
 from "../events.jaw" use {EventArgumentList, EventMessage, EventTypeID, LocalEvent}
-from "components/instance.jaw" use {CodeBindingList, CodeSubscriptionList}
+from "assets/buffer.jaw" use {BufferAssetID}
+from "components/code_instance.jaw" use {CodeBindingList, CodeSubscriptionList}
 
 # These records are for the guest ABI. None is a main-sequence message.
 seq CodeInitInput

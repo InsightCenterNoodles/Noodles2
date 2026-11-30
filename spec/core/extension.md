@@ -15,6 +15,7 @@ The Core extension defines the baseline assets and components required for inter
 | AnimSampler   |    6       | Reusable keyframe sampler data (time/value arrays) referenced by Animation clips. |
 | PBRMaterialFeatureSet | 7   | Immutable material shader/pipeline topology shared by parameter instances. |
 | SVG           |    8       | Static SVG document in a buffer view. |
+| Code          |    9       | Immutable Wasm module in a buffer view, pinned by digest and guest ABI version. |
 
 Notes:
 - `BufferView` references must target `Buffer` assets; higher-level assets reference buffers via views.
@@ -89,6 +90,7 @@ Notes:
 | CanvasWorldPlacement | 57 | Opts a canvas into world-space presentation. |
 | AnyState | 58 | Application schema identifier and complete AnyMap checkpoint. |
 | VisibilityOverride | 59 | Peer-local suppression of a target subtree. |
+| CodeInstance | 60 | Per-viewer Wasm declaration with named inputs and event subscriptions. |
 
 Notes:
 - Component payloads are complete replacements; partial updates are not defined.
@@ -131,6 +133,9 @@ Notes:
   asserting current presence. A node may own zero or many; connection
   establishment never implicitly creates one. Pose updates should remain low
   rate, with approximately 4 Hz or less recommended; peers may interpolate.
+- All Core peers replicate and snapshot [Code assets and declarations](code.md).
+  Guest execution is subject to local runtime support and policy, and guest
+  allocations use the peer-local namespace.
 
 ## Peer-local presentation and parameters
 

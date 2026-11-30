@@ -1,9 +1,0 @@
-from "assets/code.jaw" use *
-from "components/instance.jaw" use *
-from "wasm_abi.jaw" use *
-
-# Optional Code extension depends on Core.
-const EXTENSION_CODE : u16 = 2
-
-const CODE_ASSET_CODE : u16 = 0
-const CODE_COMP_INSTANCE : u16 = 0

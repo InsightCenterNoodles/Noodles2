@@ -141,8 +141,8 @@ replication and peer-local change detection on separate paths.
   Verify it on physical iOS and visionOS devices.
   Wasmtime lists iOS at a lower support tier and does not list visionOS.
   Evaluate App Store eligibility for peer-delivered modules separately from
-  device execution. Keep the wire extension available with execution disabled
-  where required by distribution or host policy.
+  device execution. Continue replicating Core Code types when distribution or
+  host policy disables execution.
   [RealityKit systems](https://developer.apple.com/documentation/RealityKit/implementing-systems-for-entities-in-a-scene) ·
   [Wasmi](https://github.com/wasmi-labs/wasmi) ·
   [Wasmtime support tiers](https://docs.wasmtime.dev/stability-tiers.html) ·

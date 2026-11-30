@@ -117,7 +117,8 @@ seq PeersDisconnected
 # rules such as parameter child lists remain satisfiable. OOB service MAY
 # continue independently during the snapshot.
 # Peer-local IDs, local-only component types, and effective peer-local parameter
-# values never appear in snapshots.
+# values never appear in snapshots. Core Code assets and CodeInstance
+# declarations are included even when the peer cannot execute them.
 seq SnapshotBegin
 - peers : PeerRecordList
 

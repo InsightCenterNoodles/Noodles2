@@ -15,7 +15,7 @@ seq CodeBinding
 dyn_array CodeBindingList : u16 * CodeBinding
 dyn_array CodeSubscriptionList : u16 * EventTypeID
 
-# Shared declaration for one instance per executing peer. Names are unique
+# Core declaration for one instance per executing peer. Names are unique
 # within bindings. Subscriptions contain distinct event IDs of either scope.
 seq CodeInstanceComponent
 - code : CodeAssetID

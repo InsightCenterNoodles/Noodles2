@@ -63,9 +63,9 @@ generate() {
 
 cd "$repo_root"
 
-echo "Generating complete Basic + Core + Audio + Code specification"
-root_names=(basic core audio code)
-root_inputs=(spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw spec/code/code.jaw)
+echo "Generating complete Basic + Core + Audio specification"
+root_names=(basic core audio)
+root_inputs=(spec/basic.jaw spec/core/core.jaw spec/audio/audio.jaw)
 generate rust "$check_dir/full.rs" "${root_inputs[@]}"
 generate cpp "$check_dir/full.hpp" "${root_inputs[@]}"
 generate python "$check_dir/full.py" "${root_inputs[@]}"

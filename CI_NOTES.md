@@ -17,7 +17,7 @@ Run the same entry point locally and in CI:
 JAW_BIN=<path-to-pinned-jaw> JAW_REPO=<jaw-checkout> ./scripts/check-spec.sh
 ```
 
-The script generates the combined Basic + Core + Audio + Code specification for Rust,
+The script generates the combined Basic + Core + Audio specification for Rust,
 C++, Python, and Swift; generates each root separately; compiles the combined
 Rust and C++ output; executes the combined Python output; and type-checks the
 combined Swift output. `JAW_REPO` is optional locally, but CI should set it so

@@ -139,6 +139,8 @@ and integers have the semantics assigned to them by the application.
 
 The host MUST keep local entities, assets, local-only components, and effective
 peer-local parameter values out of change publication and snapshots.
+Wasm instances reserve IDs within this same namespace. The host keeps their
+allocation authority disjoint from native local content and other instances.
 
 ## ECS replication
 
@@ -324,9 +326,10 @@ may be added later as a routed time-probe extension.
 
 ## Extension registry and validation
 
-Core is extension `0x0000`. Audio (`0x0001`) and [Code](spec/code/extension.md)
-(`0x0002`) are optional extensions that depend on Core. Code defines per-viewer
-Wasm execution using typed reads, local scene commands, and subscribed events.
+Core is extension `0x0000`. It includes [Code assets and declarations](spec/core/code.md)
+for per-viewer Wasm execution using typed reads, local scene commands, and
+subscribed events. Execution is a local choice. Audio (`0x0001`) is an optional
+extension that depends on Core.
 Extension and component/asset identifiers are permanent once published.
 Incompatible optional revisions receive new extension IDs, while base/Core
 changes use `protocol_version`.

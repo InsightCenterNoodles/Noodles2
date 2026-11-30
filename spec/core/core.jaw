@@ -1,5 +1,6 @@
 from "assets/animation.jaw" use *
 from "assets/buffer.jaw" use *
+from "assets/code.jaw" use *
 from "assets/environment.jaw" use *
 from "assets/image.jaw" use *
 from "assets/mesh.jaw" use *
@@ -9,6 +10,7 @@ from "components/2d.jaw" use *
 from "components/animation.jaw" use *
 from "components/any_state.jaw" use *
 from "components/billboard.jaw" use *
+from "components/code_instance.jaw" use *
 from "components/environment.jaw" use *
 from "components/event.jaw" use *
 from "components/global.jaw" use *
@@ -29,6 +31,7 @@ from "components/text.jaw" use *
 from "components/time.jaw" use *
 from "components/transform.jaw" use *
 from "components/visibility.jaw" use *
+from "wasm_abi.jaw" use *
 
 const EXTENSION_CORE : u16 = 0
 
@@ -41,6 +44,7 @@ const CORE_ASSET_ANIMATION  : u16 = 5
 const CORE_ASSET_ANIM_SAMPL : u16 = 6
 const CORE_ASSET_PBRMAT_FEATURES : u16 = 7
 const CORE_ASSET_SVG : u16 = 8
+const CORE_ASSET_CODE : u16 = 9
 
 const CORE_COMP_GLOBAL : u16 = 0
 const CORE_COMP_RPC_ENDPOINT : u16 = 1
@@ -102,3 +106,4 @@ const CORE_COMP_PREFERRED_CANVAS : u16 = 56
 const CORE_COMP_CANVAS_WORLD_PLACEMENT : u16 = 57
 const CORE_COMP_ANY_STATE : u16 = 58
 const CORE_COMP_VISIBILITY_OVERRIDE : u16 = 59
+const CORE_COMP_CODE_INSTANCE : u16 = 60
