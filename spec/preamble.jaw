@@ -10,8 +10,8 @@ variant PreMessage : u8
 - IntroductionReply = 3 => IntroductionReply
 
 # Covers the base protocol, common types, and mandatory Core extension. Version
-# 1 is development-only and MUST NOT be used by production implementations.
-const PROTOCOL_VERSION : u16 = 1
+# 0 is development-only and MUST NOT be used by production implementations.
+const PROTOCOL_VERSION : u16 = 0
 
 dyn_array PreambleName : u8 * u8
 dyn_array PreambleIcon : u32 * u8
