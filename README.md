@@ -55,6 +55,32 @@ choosing listener ports. Both ranges are inclusive.
 Keep listener ports configurable and allow any valid port. Existing setups can
 continue to use `50000`, the legacy NOODLES port convention.
 
+## Local discovery
+
+For local discovery over mDNS, use the DNS-SD service type
+`_noodles2._tcp.local.`. Publish a distinct service instance for each
+advertised main-link endpoint. The SRV record gives the listener's host and
+actual port. The TXT record identifies how to connect.
+[DNS-SD (RFC 6763)](https://www.rfc-editor.org/rfc/rfc6763.html)
+
+| Listener | Example instance name | Required TXT fields |
+| --- | --- | --- |
+| Raw TCP | `Studio (TCP)` | `transport=tcp` |
+| WebSocket | `Studio (WS)` | `transport=ws`, `path=/noodles` |
+| WebSocket over TLS | `Studio (WSS)` | `transport=wss`, `path=/noodles` |
+
+For `tcp`, open a TCP connection to the SRV host and port and send the
+length-prefixed JAW `Introduction`. For `ws` or `wss`, use the advertised
+scheme, SRV host and port, and TXT `path` to construct the WebSocket URL.
+The path must begin with `/`. Complete the WebSocket handshake before
+sending `Introduction` as a binary WebSocket message. Clients should skip
+advertisements with a missing or unsupported `transport`, or a WebSocket
+advertisement with a missing or invalid `path`.
+[WebSocket opening handshake (RFC 6455)](https://www.rfc-editor.org/rfc/rfc6455.html#section-4)
+
+Advertise main-link listeners only. The parent provides the OOB endpoints and
+link token in `IntroductionReply`.
+
 ## Membership and connection flow
 
 1. A child opens a main link to an existing peer and sends `Introduction` with
