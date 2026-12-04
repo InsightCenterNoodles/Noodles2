@@ -49,7 +49,7 @@ Notes:
 | ChildOf          | 16         | Parent-child relationship. |
 | CanSelect        | 17         | Entity is selectable. |
 | IsSelected       | 18         | Selection state with outline color. |
-| Text             | 19         | 3D text with color and height. |
+| Text             | 19         | World-space lettering with a color and nominal em size. |
 | Transform        | 20         | Local transform (position/rotation/scale). |
 | Visibility       | 21         | Visibility state (inherit/visible/invisible). |
 | Animator         | 22         | Layered playback of animation clips with per-layer weights/looping. |
@@ -113,7 +113,7 @@ Notes:
   unique within a registry. For a given identifier, event scope is immutable.
 - Transform samples are low-rate presentation hints in parent space. Full-support peers retain history and interpolate or derive bounded extrapolation; lightweight peers may snap. Sampling is active exactly while TransformSample is present, making snapshots self-contained.
 - Transform animation and transform sampling on one entity are strongly discouraged. Peers may resolve the conflict locally; ignoring sampling in favor of animation is recommended.
-- SessionTime is finite and monotonic within a session and is updated by the Bookkeeper on EntityID 0. Names are non-identifying display labels. Text uses local-unit height and sRGBA color; peers may render authored alpha as opaque.
+- SessionTime is finite and monotonic within a session and is updated by the Bookkeeper on EntityID 0. Names are non-identifying display labels.
 - `RPCEndpoint` exposes callable entry points; arguments/results use `Any`
   encoding, with descriptions and semantic tags for arguments, terminal
   results, and optional streaming results.
@@ -184,6 +184,24 @@ An attempted edit or proposal alone emits nothing. Initialization, including
 snapshot installation and entry into a new value scope, emits no change
 event. Consumers can read the current value when they start. The host must
 finish committing the value before dispatching to subscribers.
+
+## World-space text
+
+Lay out `TextComponent` in the entity's local XY plane. The local origin is
+the left edge of the first line's baseline. +X points right, +Y points up, and
++Z faces the reader. Newlines advance toward -Y. The entity's ordinary
+transform and ancestor transforms place and scale the text. If the entity
+carries `BillboardComponent`, its billboard mode determines the facing
+orientation.
+
+`height` MUST be finite and positive. It is the nominal font em size in local
+scene units. For example, a height of `0.1` specifies a 0.1-unit em before
+entity and ancestor scale. Peers choose the font, may substitute missing
+glyphs, and determine glyph metrics, line spacing, and layout.
+
+World-space text follows ordinary scene visibility and depth occlusion. Peers
+choose how to render it. The color is sRGB with authored alpha. Peers MAY
+render text as opaque.
 
 ## SVG canvases
 
